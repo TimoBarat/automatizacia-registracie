@@ -4,7 +4,443 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Strážca korčuľovania – RSK Ružinov</title>
-  <link rel="stylesheet" href="/style.css">
+  <style>
+:root {
+  --bg: #eef3fa;
+  --card: #ffffff;
+  --ink: #0f172a;
+  --muted: #5b6b82;
+  --line: #dfe6f0;
+  --primary: #2563eb;
+  --primary-dark: #1d4ed8;
+  --success: #15803d;
+  --success-bg: #dcfce7;
+  --danger: #b91c1c;
+  --danger-bg: #fee2e2;
+  --warn: #b45309;
+  --warn-bg: #fef3c7;
+  --info-bg: #e0edff;
+  --radius: 16px;
+  --shadow: 0 1px 2px rgba(15, 23, 42, .06), 0 12px 28px -18px rgba(15, 23, 42, .35);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2 { margin: 0; }
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 28px;
+  background: #0b1c33;
+  color: #fff;
+}
+
+.brand { display: flex; align-items: center; gap: 14px; }
+
+.logo {
+  width: 44px; height: 44px;
+  display: grid; place-items: center;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .12);
+  font-size: 22px;
+}
+
+.brand h1 { font-size: 18px; letter-spacing: .2px; }
+.brand p { margin: 2px 0 0; font-size: 12.5px; color: #a9bad2; }
+
+.pill {
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: rgba(255, 255, 255, .14);
+  color: #dbe6f5;
+}
+.pill-info { background: var(--info-bg); color: #1d4ed8; }
+.pill-success { background: var(--success-bg); color: var(--success); }
+.pill-danger { background: var(--danger-bg); color: var(--danger); }
+.pill-warn { background: var(--warn-bg); color: var(--warn); }
+.pill-idle { background: rgba(255, 255, 255, .12); color: #cfdcec; }
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+  gap: 20px;
+  padding: 22px 28px 8px;
+  align-items: start;
+}
+
+.col { display: grid; gap: 18px; min-width: 0; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.card h2 { font-size: 15.5px; letter-spacing: .2px; }
+
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0 0 18px;
+}
+fieldset:last-of-type { margin-bottom: 0; }
+
+legend {
+  padding: 0;
+  margin-bottom: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+input[type="text"], input[type="email"], input[type="tel"],
+input[type="date"], input[type="time"], input[type="number"],
+select {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fbfdff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+input:focus, select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, .15);
+  background: #fff;
+}
+
+input:disabled, select:disabled { opacity: .6; }
+
+select { cursor: pointer; }
+
+.span2 { grid-column: 1 / -1; }
+.mt8 { margin-top: 8px; }
+
+.field-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.field-row .hint { margin: 0; }
+
+.btn-small { padding: 6px 11px; font-size: 12.5px; }
+
+.count-label { max-width: 120px; margin-bottom: 12px; }
+
+.freq-row { display: flex; gap: 8px; align-items: center; }
+.freq-row input { flex: 0 0 90px; }
+.freq-row select { flex: 1 1 auto; }
+
+.calendar { display: grid; gap: 8px; }
+.cal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cal-title { font-size: 14px; font-weight: 700; color: var(--ink); text-transform: capitalize; }
+.cal-dow-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal-cell {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 0;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  background: #f1f5fb;
+  color: var(--ink);
+  transition: background .12s, color .12s, border-color .12s;
+}
+.cal-cell.cal-empty { border: 0; background: transparent; cursor: default; }
+.cal-cell.cal-red { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+.cal-cell.cal-green { background: #dcfce7; color: #15803d; border-color: #bbf7d0; }
+.cal-cell.cal-today { box-shadow: inset 0 0 0 2px var(--primary); }
+.cal-cell:hover:not(:disabled):not(.cal-empty) { filter: brightness(.96); }
+.cal-cell:disabled { opacity: .5; cursor: not-allowed; }
+
+code {
+  background: #eef2f8;
+  border-radius: 5px;
+  padding: 1px 5px;
+  font-size: 12px;
+}
+
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.grid3 { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 12px; }
+
+.hint { margin: 8px 0 0; font-size: 12px; color: var(--muted); font-weight: 500; }
+
+.check {
+  flex-direction: row;
+  align-items: center;
+  gap: 9px;
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--ink);
+  font-weight: 500;
+  cursor: pointer;
+}
+.check input { width: 16px; height: 16px; accent-color: var(--primary); }
+
+.participants { display: grid; gap: 12px; margin-bottom: 12px; }
+
+.participant {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  background: #f8fbff;
+  display: grid;
+  gap: 10px;
+}
+
+.participant-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .6px;
+}
+
+.remove {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 6px;
+}
+.remove:hover { background: var(--danger-bg); color: var(--danger); }
+
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+
+.btn {
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font: inherit;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background .15s, border-color .15s, color .15s;
+}
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:not(:disabled):hover { background: var(--primary-dark); }
+
+.btn-secondary { background: #eef2f8; color: var(--ink); border-color: var(--line); }
+.btn-secondary:not(:disabled):hover { background: #e3e9f3; }
+
+.btn-ghost { background: transparent; color: var(--primary); border-color: #c9dbff; }
+.btn-ghost:not(:disabled):hover { background: #eff5ff; }
+
+.btn-block { width: 100%; justify-content: center; text-align: center; }
+
+.alert {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 500;
+}
+.alert ul { margin: 0; padding-left: 18px; }
+.alert.ok { background: var(--success-bg); color: var(--success); }
+.hidden { display: none; }
+
+.success-banner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 22px 28px 0;
+  padding: 16px 20px;
+  border: 1px solid #b7e8c6;
+  border-radius: var(--radius);
+  background: var(--success-bg);
+  color: var(--success);
+  box-shadow: var(--shadow);
+}
+.success-banner.hidden { display: none; }
+.success-icon {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--success);
+  color: #fff;
+  font-size: 22px;
+  font-weight: 700;
+}
+.success-body h2 { font-size: 18px; }
+.success-body p { margin: 4px 0 0; font-size: 13.5px; color: #166534; font-weight: 500; }
+.success-banner .btn { margin-left: auto; flex: 0 0 auto; }
+
+.status-card { display: grid; gap: 16px; }
+
+.status-head { display: flex; gap: 16px; justify-content: space-between; align-items: flex-start; }
+
+.eyebrow {
+  margin: 0 0 6px;
+  font-size: 11.5px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.status-head h2 { font-size: 20px; line-height: 1.25; }
+.muted { margin: 6px 0 0; color: var(--muted); font-size: 13.5px; }
+
+.free-badge {
+  flex: 0 0 auto;
+  min-width: 108px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #f1f5fb;
+  text-align: center;
+  border: 1px solid var(--line);
+}
+.free-number { display: block; font-size: 26px; font-weight: 800; line-height: 1.1; }
+.free-label { font-size: 11.5px; color: var(--muted); }
+.free-badge.is-free { background: var(--success-bg); border-color: #b7e8c6; }
+.free-badge.is-free .free-number { color: var(--success); }
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.metrics dt {
+  font-size: 11px;
+  letter-spacing: .6px;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 700;
+}
+.metrics dd { margin: 4px 0 0; font-size: 14px; font-weight: 600; }
+
+.table-wrap { overflow-x: auto; }
+
+.slots { width: 100%; border-collapse: collapse; font-size: 14px; }
+.slots th {
+  text-align: left;
+  font-size: 11px;
+  letter-spacing: .6px;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 0 0 8px;
+  border-bottom: 1px solid var(--line);
+}
+.slots td { padding: 10px 0; border-bottom: 1px solid #eef2f8; }
+.slots tr:last-child td { border-bottom: 0; }
+.slots tr.is-target td { background: #f5f9ff; }
+.slots tr.is-target td:first-child { padding-left: 10px; border-radius: 8px 0 0 8px; }
+.slots tr.is-target td:last-child { padding-right: 10px; border-radius: 0 8px 8px 0; }
+.slots .empty td { color: var(--muted); font-size: 13px; padding: 14px 0; }
+
+.tag {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.tag-free { background: var(--success-bg); color: var(--success); }
+.tag-full { background: #eef2f8; color: var(--muted); }
+.tag-target { margin-left: 8px; font-size: 11px; color: var(--primary); font-weight: 700; }
+
+.log {
+  height: 260px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #0b1220;
+  padding: 12px 14px;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+
+.log p { margin: 0 0 3px; color: #c7d4e6; word-break: break-word; }
+.log .time { color: #6b7f99; margin-right: 8px; }
+.log .lvl-success { color: #6ee7a0; }
+.log .lvl-error { color: #ff9b9b; }
+.log .lvl-warn { color: #fcd34d; }
+.log-empty { color: #6b7f99 !important; }
+
+.footer {
+  padding: 14px 28px 26px;
+  max-width: 1200px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+@media (max-width: 980px) {
+  .layout { grid-template-columns: 1fr; padding: 16px; }
+  .topbar { padding: 14px 16px; }
+  .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .footer { padding: 12px 16px 22px; }
+  .success-banner { margin: 16px 16px 0; flex-wrap: wrap; }
+}
+
+@media (max-width: 520px) {
+  .grid2, .grid3 { grid-template-columns: 1fr; }
+  .brand h1 { font-size: 16px; }
+  .logo { display: none; }
+}
+
+</style>
 </head>
 <body>
   <header class="topbar">
@@ -161,6 +597,500 @@
     Na stránke rezervačného systému nie je žiadne prihlasovanie – formulár je verejný, potvrdenie príde e-mailom.
   </footer>
 
-  <script src="/app.js"></script>
+  <script>
+/* Front-end for the local watcher app. */
+const $ = (id) => document.getElementById(id);
+const participantsEl = $('participants');
+
+const PHASES = {
+  idle: { label: 'Nečinné', pill: 'pill-idle', title: 'Pripravené na spustenie' },
+  checking: { label: 'Kontrolujem…', pill: 'pill-info', title: 'Kontrolujem dostupnosť' },
+  waiting: { label: 'Sledujem', pill: 'pill-info', title: 'Sledujem voľné miesta' },
+  booking: { label: 'Rezervujem…', pill: 'pill-warn', title: 'Rezervujem termín' },
+  booked: { label: 'Rezervované', pill: 'pill-success', title: 'Termín je rezervovaný 🎉' },
+  already: { label: 'Už rezervované', pill: 'pill-success', title: 'Rezervácia už existuje' },
+  expired: { label: 'Termín prešiel', pill: 'pill-idle', title: 'Termín už prešiel' },
+  error: { label: 'Chyba', pill: 'pill-danger', title: 'Nastala chyba' },
+  stopped: { label: 'Zastavené', pill: 'pill-idle', title: 'Sledovanie zastavené' },
+};
+
+let formInitialized = false;
+let running = false;
+let lastConfig = null;
+let logSignature = '';
+
+const selectedDates = new Set();
+let calMonth = new Date();
+calMonth.setDate(1);
+
+/* ---------------------------------------------------------------- helpers */
+
+const escapeHtml = (value) =>
+  String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+function timeLabel(iso) {
+  if (!iso) return '–';
+  const d = new Date(iso);
+  return d.toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+}
+
+function targetLabel(config) {
+  const dates = config?.desiredDates || [];
+  if (!dates.length) {
+    if (config?.target?.date) return config.target.date;
+    return 'Žiadny deň';
+  }
+  if (dates.length === 1) return dates[0];
+  return `${dates.length} vybraných dní`;
+}
+
+function matchesTarget(slot, target) {
+  // target may be a config object or legacy target
+  const config = target?.desiredDates ? target : { desiredDates: target?.date ? [target.date] : [] };
+  const dates = config.desiredDates || [];
+  if (dates.length) return dates.includes(slot.date);
+  if (target?.date && slot.date !== target.date) return false;
+  if (target?.from && slot.from !== target.from) return false;
+  if (target?.to && slot.to !== target.to) return false;
+  return Boolean(target?.date || target?.from || target?.to);
+}
+
+/* ---------------------------------------------------------------- form */
+
+function addParticipantRow(person = {}) {
+  const el = document.createElement('div');
+  el.className = 'participant';
+  el.innerHTML = `
+    <div class="participant-head">
+      <span class="p-title">Účastník</span>
+      <button type="button" class="remove" title="Odstrániť účastníka">✕</button>
+    </div>
+    <div class="grid2">
+      <label>Meno<input class="p-first" type="text" value="${escapeHtml(person.firstName)}"></label>
+      <label>Priezvisko<input class="p-last" type="text" value="${escapeHtml(person.lastName)}"></label>
+      <label>E-mail<input class="p-email" type="email" value="${escapeHtml(person.email)}"></label>
+      <label>Telefón<input class="p-phone" type="tel" placeholder="+421900123456" value="${escapeHtml(person.phone)}"></label>
+      <label class="span2">Mestská časť<input class="p-city" type="text" value="${escapeHtml(person.city)}"></label>
+    </div>
+    <label class="check"><input class="p-minor" type="checkbox"${person.isMinor ? ' checked' : ''}> Mladší ako 15 rokov (bez OP)</label>
+  `;
+  el.querySelector('.remove').addEventListener('click', () => {
+    el.remove();
+    renumberParticipants();
+    if (!participantsEl.children.length) addParticipantRow();
+    $('personCount').value = participantRows().length;
+  });
+  participantsEl.append(el);
+  renumberParticipants();
+  $('personCount').value = participantRows().length;
+}
+
+function participantRows() {
+  return [...participantsEl.querySelectorAll('.participant')];
+}
+
+function renumberParticipants() {
+  participantRows().forEach((row, i) => {
+    row.querySelector('.p-title').textContent = `Účastník ${i + 1}`;
+  });
+}
+
+function syncPersonCount(value) {
+  const target = Math.min(20, Math.max(1, Number(value) || 1));
+  let count = participantRows().length;
+  while (count < target) {
+    addParticipantRow();
+    count += 1;
+  }
+  while (count > target) {
+    participantRows().at(-1)?.remove();
+    count -= 1;
+  }
+  renumberParticipants();
+  $('personCount').value = target;
+}
+
+$('addPersonBtn').addEventListener('click', () => {
+  if (participantRows().length >= 20) return;
+  addParticipantRow();
+});
+
+$('personCount').addEventListener('change', (event) => syncPersonCount(event.target.value));
+
+function collectConfig() {
+  const desiredDates = [...selectedDates];
+  return {
+    desiredDates,
+    target: {
+      date: desiredDates.length === 1 ? desiredDates[0] : null,
+      from: null,
+      to: null,
+    },
+    participants: [...participantsEl.querySelectorAll('.participant')].map((row) => ({
+      firstName: row.querySelector('.p-first').value.trim(),
+      lastName: row.querySelector('.p-last').value.trim(),
+      email: row.querySelector('.p-email').value.trim(),
+      phone: row.querySelector('.p-phone').value.trim(),
+      city: row.querySelector('.p-city').value.trim(),
+      isMinor: row.querySelector('.p-minor').checked,
+    })),
+    frequencyUnit: $('frequencyUnit').value,
+    frequencyCount: Number($('frequencyCount').value) || 4,
+    maxAttempts: lastConfig?.maxAttempts ?? 0,
+    maxBookAttempts: lastConfig?.maxBookAttempts ?? 5,
+  };
+}
+
+function fillForm(config) {
+  if (!config) return;
+  lastConfig = config;
+  selectedDates.clear();
+  (config.desiredDates || []).forEach((d) => selectedDates.add(d));
+  if (config.target?.date && !selectedDates.has(config.target.date)) selectedDates.add(config.target.date);
+  renderCalendar();
+  $('frequencyUnit').value = config.frequencyUnit || 'hour';
+  $('frequencyCount').value = config.frequencyCount || config.checksPerHour || 4;
+  updateFreqHint();
+  $('dryRun').checked = Boolean(config.__dryRun);
+  participantsEl.innerHTML = '';
+  const people = config.participants?.length ? config.participants : [{}];
+  people.forEach((p) => addParticipantRow(p));
+  $('personCount').value = people.length;
+}
+
+function setBusy(busy) {
+  running = busy;
+  $('startBtn').disabled = busy;
+  $('stopBtn').disabled = !busy;
+  $('dryRun').disabled = busy;
+  $('addPersonBtn').disabled = busy || participantRows().length >= 20;
+  [...participantsEl.querySelectorAll('input')].forEach((input) => (input.disabled = busy));
+  ['frequencyCount', 'frequencyUnit', 'personCount', 'refreshSlotsBtn', 'calPrev', 'calNext'].forEach(
+    (id) => {
+      $(id).disabled = busy;
+    },
+  );
+  document.querySelectorAll('#calGrid button').forEach((b) => (b.disabled = busy));
+}
+
+function showMessage(messages, kind = 'error') {
+  const box = $('formError');
+  if (!messages || !messages.length) {
+    box.className = 'alert hidden';
+    box.textContent = '';
+    return;
+  }
+  box.className = `alert ${kind === 'ok' ? 'ok' : ''}`;
+  box.innerHTML = Array.isArray(messages)
+    ? `<ul>${messages.map((m) => `<li>${escapeHtml(m)}</li>`).join('')}</ul>`
+    : escapeHtml(messages);
+}
+
+function updateFreqHint() {
+  const unit = $('frequencyUnit').value;
+  const max = unit === 'day' ? 24 : 60;
+  const count = Math.min(max, Math.max(1, Number($('frequencyCount').value) || 4));
+  $('frequencyCount').max = max;
+  if (unit === 'day') {
+    $('freqHint').textContent = `${count}× za deň = približne každých ${Math.round((24 * 60) / count)} minút, s malým náhodným odstupom.`;
+  } else {
+    $('freqHint').textContent = `${count}× za hodinu = približne každých ${Math.round(60 / count)} minút, s malým náhodným odstupom.`;
+  }
+}
+
+$('frequencyCount').addEventListener('input', updateFreqHint);
+$('frequencyCount').addEventListener('change', updateFreqHint);
+$('frequencyUnit').addEventListener('change', updateFreqHint);
+
+/* ---------------------------------------------------------------- calendar */
+
+function isTodayDate(dateStr) {
+  const now = new Date();
+  const dd = String(now.getDate()).padStart(2, '0');
+  const mm = String(now.getMonth() + 1).padStart(2, '0');
+  const yyyy = now.getFullYear();
+  return dateStr === `${dd}.${mm}.${yyyy}`;
+}
+
+function renderCalendar() {
+  const year = calMonth.getFullYear();
+  const month = calMonth.getMonth();
+  const titleEl = $('calTitle');
+  if (titleEl) titleEl.textContent = new Date(year, month, 1).toLocaleDateString('sk-SK', { month: 'long', year: 'numeric' });
+  const grid = $('calGrid');
+  if (!grid) return;
+  const firstDay = new Date(year, month, 1);
+  const startWeekday = (firstDay.getDay() + 6) % 7; // Monday-first
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  let html = '';
+  for (let i = 0; i < startWeekday; i++) html += '<div class="cal-cell cal-empty"></div>';
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateStr = `${String(d).padStart(2, '0')}.${String(month + 1).padStart(2, '0')}.${year}`;
+    const sel = selectedDates.has(dateStr);
+    const today = isTodayDate(dateStr);
+    html += `<button type="button" class="cal-cell ${sel ? 'cal-green' : 'cal-red'}${today ? ' cal-today' : ''}" data-date="${escapeHtml(dateStr)}">${d}</button>`;
+  }
+  grid.innerHTML = html;
+  grid.querySelectorAll('.cal-cell[data-date]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (running) return;
+      const date = btn.dataset.date;
+      if (selectedDates.has(date)) selectedDates.delete(date);
+      else selectedDates.add(date);
+      renderCalendar();
+    });
+  });
+}
+
+$('calPrev').addEventListener('click', () => {
+  calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() - 1, 1);
+  renderCalendar();
+});
+$('calNext').addEventListener('click', () => {
+  calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 1);
+  renderCalendar();
+});
+
+/* ---------------------------------------------------------------- success */
+
+function beep() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AudioCtx();
+    [660, 880, 1320].forEach((freq, i) => {
+      const start = ctx.currentTime + i * 0.22;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(0.18, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.2);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 0.22);
+    });
+    setTimeout(() => ctx.close?.().catch(() => {}), 1600);
+  } catch {
+    /* sound is optional */
+  }
+}
+
+function notifySuccess(state) {
+  const slot = state.bookedSlot;
+  const label = slot ? `${slot.date} ${slot.from}–${slot.to}` : '';
+  const booked = state.phase === 'booked';
+
+  $('successTitle').textContent = booked ? 'Rezervácia prešla! 🎉' : 'Rezervácia už existuje';
+  $('successText').textContent =
+    `${state.message ?? ''}${label ? ` · ${label}` : ''} Sledovanie sa zastavilo, nič viac netreba robiť.`;
+  $('successBanner').classList.remove('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  if (booked) {
+    document.title = '✅ Rezervované – Strážca korčuľovania';
+    beep();
+    if ('Notification' in window && Notification.permission === 'granted') {
+      new Notification('Rezervácia prešla! ⛸', { body: `${label} – potvrdenie príde e-mailom.` });
+    }
+  }
+}
+
+$('closeSuccess').addEventListener('click', () => $('successBanner').classList.add('hidden'));
+
+async function api(path, body) {
+  const res = await fetch(path, {
+    method: body === undefined ? 'GET' : 'POST',
+    headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  let data = {};
+  try {
+    data = await res.json();
+  } catch {
+    /* empty response */
+  }
+  if (!res.ok) throw new Error((data.problems ?? [data.error ?? 'Neznáma chyba']).join('\n'));
+  return data;
+}
+
+$('setupForm').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  showMessage([]);
+  if (!selectedDates.size) {
+    showMessage(['Vyberte aspoň jeden zelený deň v kalendári.']);
+    return;
+  }
+  if ('Notification' in window && Notification.permission === 'default') {
+    Notification.requestPermission().catch(() => {});
+  }
+  const config = collectConfig();
+  try {
+    await api('/api/start', { config, dryRun: $('dryRun').checked });
+  } catch (error) {
+    showMessage(error.message.split('\n'));
+  }
+});
+
+$('stopBtn').addEventListener('click', async () => {
+  try {
+    await api('/api/stop', {});
+  } catch (error) {
+    showMessage(error.message);
+  }
+});
+
+$('saveBtn').addEventListener('click', async () => {
+  try {
+    const data = await api('/api/save', collectConfig());
+    lastConfig = data.config;
+    showMessage('Nastavenia uložené.', 'ok');
+    setTimeout(() => showMessage([]), 2500);
+  } catch (error) {
+    showMessage(error.message.split('\n'));
+  }
+});
+
+$('checkBtn').addEventListener('click', async () => {
+  const btn = $('checkBtn');
+  btn.disabled = true;
+  btn.textContent = 'Kontrolujem…';
+  await refreshSlots({ silent: false });
+  btn.disabled = running;
+  btn.textContent = 'Skontrolovať teraz';
+});
+
+/* ---------------------------------------------------------------- slots */
+
+
+async function refreshSlots({ silent = true } = {}) {
+  const btn = $('refreshSlotsBtn');
+  btn.disabled = true;
+  try {
+    const data = await api('/api/slots');
+    renderSlots(data.slots, collectConfig());
+    $('slotsUpdated').textContent = `naposledy ${timeLabel(new Date().toISOString())}`;
+    if (!silent) {
+      const free = data.slots.filter((slot) => slot.available > 0).length;
+      showMessage(`Načítaných ${data.slots.length} termínov, voľné: ${free}.`, 'ok');
+      setTimeout(() => showMessage([]), 3000);
+    }
+  } catch (error) {
+    if (!silent) showMessage(error.message);
+  } finally {
+    btn.disabled = running;
+  }
+}
+
+$('refreshSlotsBtn').addEventListener('click', () => refreshSlots({ silent: false }));
+
+/* ---------------------------------------------------------------- render */
+
+function renderSlots(slots, target) {
+  const body = $('slotsBody');
+  if (!slots?.length) {
+    body.innerHTML = '<tr class="empty"><td colspan="3">Žiadne termíny na stránke.</td></tr>';
+    return;
+  }
+  body.innerHTML = slots
+    .map((slot) => {
+      const isTarget = matchesTarget(slot, target);
+      const free = slot.available > 0;
+      return `
+        <tr class="${isTarget ? 'is-target' : ''}">
+          <td>${escapeHtml(slot.date)} ${escapeHtml(slot.from)}–${escapeHtml(slot.to)}${isTarget ? '<span class="tag-target">váš termín</span>' : ''}</td>
+          <td><span class="tag ${free ? 'tag-free' : 'tag-full'}">voľné: ${slot.available}</span></td>
+          <td></td>
+        </tr>`;
+    })
+    .join('');
+}
+
+function renderLog(logs) {
+  const signature = `${logs.length}:${logs.at(-1)?.time ?? ''}:${logs.at(-1)?.text ?? ''}`;
+  if (signature === logSignature) return;
+  logSignature = signature;
+
+  const el = $('log');
+  const nearBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 40;
+  if (!logs.length) {
+    el.innerHTML = '<p class="log-empty">Tu sa zobrazí priebeh sledovania.</p>';
+    return;
+  }
+  el.innerHTML = logs
+    .map(
+      (entry) =>
+        `<p class="lvl-${escapeHtml(entry.level)}"><span class="time">${timeLabel(entry.time)}</span>${escapeHtml(entry.text)}</p>`,
+    )
+    .join('');
+  if (nearBottom) el.scrollTop = el.scrollHeight;
+}
+
+let lastPhase = null;
+
+function render(state) {
+  const phase = PHASES[state.phase] ?? PHASES.idle;
+
+  if ((state.phase === 'booked' || state.phase === 'already') && lastPhase !== state.phase) notifySuccess(state);
+  lastPhase = state.phase;
+
+  if (!formInitialized && state.config) {
+    fillForm(state.config);
+    formInitialized = true;
+  }
+  if (state.config) lastConfig = state.config;
+
+  const pill = $('statusPill');
+  pill.textContent = phase.label;
+  pill.className = `pill ${phase.pill}`;
+
+  $('statusTitle').textContent = phase.title;
+  $('statusMessage').textContent = state.message ?? '';
+
+  const badge = $('freeBadge');
+  badge.classList.toggle('is-free', state.freeSeats > 0);
+  badge.querySelector('.free-number').textContent = state.freeSeats ?? '–';
+
+  $('metricTarget').textContent = targetLabel(state.config);
+  $('metricLastCheck').textContent = state.lastCheckAt ? timeLabel(state.lastCheckAt) : '–';
+  $('metricPolls').textContent = state.polls ?? 0;
+  $('metricMode').textContent = state.dryRun ? 'Skúšobná' : 'Ostrý';
+
+  if (state.slots?.length) {
+    renderSlots(state.slots, state.config);
+  }
+  if (state.lastCheckAt) $('slotsUpdated').textContent = `naposledy ${timeLabel(state.lastCheckAt)}`;
+  renderLog(state.logs ?? []);
+
+  setBusy(Boolean(state.running));
+}
+
+/* ---------------------------------------------------------------- events */
+
+const source = new EventSource('/api/events');
+source.onmessage = (event) => {
+  try {
+    const message = JSON.parse(event.data);
+    if (message.type === 'state') render(message.state);
+  } catch {
+    /* ignore malformed frames */
+  }
+};
+
+source.onerror = () => {
+  $('statusMessage').textContent = 'Spojenie s lokálnym serverom sa prerušilo – obnovujem…';
+};
+
+/* first paint before the stream arrives */
+addParticipantRow();
+updateFreqHint();
+renderCalendar();
+refreshSlots({ silent: true });
+
+/* keep the single slot in sync with the site while idle */
+setInterval(() => {
+  if (!running) refreshSlots({ silent: true });
+}, 15 * 60 * 1000);
+
+</script>
 </body>
 </html>
