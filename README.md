@@ -61,17 +61,6 @@ takže „prihlásenie“ tu znamená vyplnenie a odoslanie rezervácie za vás.
 
 CLI: `npm run watch`, `npm run check` (jedna kontrola), `npm run dry-run`.
 
-## Nasadenie na Vercel
-
-Aplikácia má Vercel-kompatibilný adaptér v `api/[...route].js` a `vercel.json`.
-Nasadenie: `vercel` (alebo cez GitHub). Statický frontend sa servuje z `public/`,
-API z `/api/*`.
-
-**Obmedzenie:** Vercel je serverless – dlhobežiaci watcher (sledovanie v intervale,
-SSE) tam nemôže bežať. Endpoint `/api/start` vráti 501 s vysvetlením. Na Verceli
-funguje načítanie termínov (`/api/slots`) a ukladanie nastavení (`/api/save`).
-Pre skutočné sledovanie použite lokálne `npm start` alebo VPS/Render/Railway.
-
 ## Poznámky
 
 - Rezervácia sa odošle až vtedy, keď sa počet voľných miest zmení oproti

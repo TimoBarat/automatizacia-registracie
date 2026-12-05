@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Strážca korčuľovania – RSK Ružinov</title>
+  <link rel="stylesheet" href="/public/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">⛸</div>
+      <div>
+        <h1>Strážca korčuľovania</h1>
+        <p>Zimný štadión V. Dzurillu · automatická rezervácia</p>
+      </div>
+    </div>
+    <div id="statusPill" class="pill pill-idle">Nečinné</div>
+  </header>
+
+  <section id="successBanner" class="success-banner hidden" role="alert">
+    <div class="success-icon" aria-hidden="true">✓</div>
+    <div class="success-body">
+      <h2 id="successTitle">Rezervácia prešla!</h2>
+      <p id="successText"></p>
+    </div>
+    <button id="closeSuccess" class="btn btn-ghost btn-small" type="button">Zavrieť</button>
+  </section>
+
+  <main class="layout">
+    <div class="col">
+      <section class="card">
+        <div class="card-head">
+          <h2>Nastavenie</h2>
+          <button id="checkBtn" class="btn btn-ghost" type="button">Skontrolovať teraz</button>
+        </div>
+
+        <form id="setupForm" autocomplete="on">
+          <fieldset>
+            <legend>1 · Dni v kalendári</legend>
+            <div class="calendar">
+              <div class="cal-head">
+                <button id="calPrev" class="btn btn-ghost btn-small" type="button" aria-label="Predchádzajúci mesiac">‹</button>
+                <span id="calTitle" class="cal-title"></span>
+                <button id="calNext" class="btn btn-ghost btn-small" type="button" aria-label="Nasledujúci mesiac">›</button>
+              </div>
+              <div class="cal-dow-row">
+                <span>Po</span><span>Ut</span><span>St</span><span>Št</span><span>Pi</span><span>So</span><span>Ne</span>
+              </div>
+              <div id="calGrid" class="cal-grid"></div>
+            </div>
+            <div class="field-row">
+              <span class="hint">Červený deň = nezaujíma ma. Zelený = ak sa tam objaví termín, rezervujem. Všetky dni sú predvolene červené.</span>
+              <button id="refreshSlotsBtn" class="btn btn-ghost btn-small" type="button">Obnoviť</button>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>2 · Účastníci</legend>
+            <label class="count-label">Počet osôb
+              <input id="personCount" type="number" min="1" max="20" step="1" value="1">
+            </label>
+            <div id="participants" class="participants"></div>
+            <button id="addPersonBtn" class="btn btn-ghost btn-block" type="button">+ Pridať účastníka</button>
+          </fieldset>
+
+          <fieldset>
+            <legend>3 · Opakovanie a logy</legend>
+            <label>Frekvencia kontroly
+              <div class="freq-row">
+                <input id="frequencyCount" type="number" min="1" max="60" step="1" value="4">
+                <select id="frequencyUnit">
+                  <option value="hour">× za hodinu</option>
+                  <option value="day">× za deň</option>
+                </select>
+              </div>
+            </label>
+            <p class="hint" id="freqHint">4× za hodinu = približne každých 15 minút.</p>
+            <p class="hint">Logy priebehu sa zobrazujú vpravo dole a ukladajú do priečinka <code>logs/</code>.</p>
+            <label class="check">
+              <input id="dryRun" type="checkbox">
+              Skúšobná prevádzka – nič sa neodošle
+            </label>
+          </fieldset>
+
+          <div id="formError" class="alert hidden" role="alert"></div>
+
+          <div class="actions">
+            <button id="startBtn" class="btn btn-primary" type="submit">Spustiť sledovanie</button>
+            <button id="stopBtn" class="btn btn-secondary" type="button" disabled>Zastaviť</button>
+            <button id="saveBtn" class="btn btn-ghost" type="button">Uložiť</button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="card status-card">
+        <div class="status-head">
+          <div>
+            <p class="eyebrow">Stav</p>
+            <h2 id="statusTitle">Pripravené na spustenie</h2>
+            <p id="statusMessage" class="muted">Vyplňte termín a účastníkov, potom spustite sledovanie.</p>
+          </div>
+          <div id="freeBadge" class="free-badge">
+            <span class="free-number">–</span>
+            <span class="free-label">voľných miest</span>
+          </div>
+        </div>
+
+        <dl class="metrics">
+          <div>
+            <dt>Cieľ</dt>
+            <dd id="metricTarget">–</dd>
+          </div>
+          <div>
+            <dt>Posledná kontrola</dt>
+            <dd id="metricLastCheck">–</dd>
+          </div>
+          <div>
+            <dt>Kontroly</dt>
+            <dd id="metricPolls">0</dd>
+          </div>
+          <div>
+            <dt>Režim</dt>
+            <dd id="metricMode">Ostrý</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Termíny na stránke</h2>
+          <span class="hint" id="slotsUpdated"></span>
+        </div>
+        <div class="table-wrap">
+          <table class="slots">
+            <thead>
+              <tr><th>Termín</th><th>Voľné</th><th></th></tr>
+            </thead>
+            <tbody id="slotsBody">
+              <tr class="empty"><td colspan="3">Zatiaľ nenačítané. Kliknite na „Skontrolovať teraz“.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Priebeh</h2>
+          <span class="hint">živý záznam</span>
+        </div>
+        <div id="log" class="log"><p class="log-empty">Tu sa zobrazí priebeh sledovania.</p></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    Aplikácia sleduje len termín zverejnený na stránke a rezervuje až vtedy, keď sa počet voľných miest zmení.
+    Po úspešnej rezervácii sa sledovanie samo zastaví a aplikácia vás na to upozorní.
+    Na stránke rezervačného systému nie je žiadne prihlasovanie – formulár je verejný, potvrdenie príde e-mailom.
+  </footer>
+
+  <script src="/public/app.js"></script>
+</body>
+</html>
