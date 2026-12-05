@@ -1,0 +1,22 @@
+{
+  "desiredDates": ["06.12.2026"],
+  "target": {
+    "date": "06.12.2026",
+    "from": null,
+    "to": null
+  },
+  "participants": [
+    {
+      "firstName": "Ján",
+      "lastName": "Novák",
+      "email": "jan.novak@example.com",
+      "phone": "+421900123456",
+      "city": "Bratislava",
+      "isMinor": false
+    }
+  ],
+  "frequencyUnit": "hour",
+  "frequencyCount": 4,
+  "maxAttempts": 0,
+  "maxBookAttempts": 5
+}

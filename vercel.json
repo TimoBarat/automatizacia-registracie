@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "outputDirectory": "public",
+  "env": {
+    "CONFIG_FILE": "/tmp/config.json",
+    "STATE_FILE": "/tmp/.state.json",
+    "LOG_DIR": "/tmp/logs"
+  },
+  "functions": {
+    "api/[...route].js": {
+      "maxDuration": 60
+    }
+  }
+}

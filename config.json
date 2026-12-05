@@ -1,0 +1,28 @@
+{
+  "target": {
+    "date": null,
+    "from": null,
+    "to": null
+  },
+  "desiredDates": [
+    "07.12.2026",
+    "09.12.2026",
+    "10.12.2026",
+    "12.12.2026",
+    "13.12.2026"
+  ],
+  "participants": [
+    {
+      "firstName": "Timotej",
+      "lastName": "Barat",
+      "email": "timko.barat@gmail.com",
+      "phone": "+421944432199",
+      "city": "Vrakuna",
+      "isMinor": false
+    }
+  ],
+  "frequencyUnit": "day",
+  "frequencyCount": 12,
+  "maxAttempts": 0,
+  "maxBookAttempts": 5
+}
