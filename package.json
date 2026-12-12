@@ -1,0 +1,17 @@
+{
+  "name": "rsk-korculovanie-watcher",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lokálna webová aplikácia, ktorá sleduje voľné termíny verejného korčuľovania v RSK Ružinov a rezervuje ich.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "watch": "node watch.js",
+    "check": "node watch.js --once",
+    "dry-run": "node watch.js --once --dry-run",
+    "stop": "node watch.js --once"
+  }
+}
