@@ -1,6 +1,0 @@
-[build]
-  command = "echo 'No build step required'"
-  publish = "public"
-
-[build.environment]
-  NODE_VERSION = "20"
