@@ -1,0 +1,45 @@
+name: RSK watcher
+ 
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+ 
+permissions:
+  contents: read
+ 
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+ 
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+ 
+      - name: Restore config
+        env:
+          CONFIG_JSON: ${{ secrets.CONFIG_JSON }}
+        run: |
+          if [ -n "$CONFIG_JSON" ]; then
+            printf '%s' "$CONFIG_JSON" > config.json
+          fi
+          if [ ! -f config.json ]; then
+            echo "::error::Missing config.json and CONFIG_JSON secret."
+            exit 1
+          fi
+ 
+      - name: Restore state and logs
+        uses: actions/cache@v4
+        with:
+          path: |
+            .state.json
+            logs/
+          key: rsk-watcher-state-${{ github.run_id }}
+          restore-keys: rsk-watcher-state-
+ 
+      - name: Run watcher (single check)
+        run: node watch.js --once
