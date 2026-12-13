@@ -326,10 +326,14 @@ export class Watcher {
     this.#emit();
   }
 
+  async loadBooked() {
+    this.state = await loadBookedState();
+  }
+
   async start() {
     if (this.running) return;
     await mkdir(LOG_DIR, { recursive: true });
-    this.state = await loadBookedState();
+    await this.loadBooked();
     this.running = true;
     this.stopRequested = false;
     this.phase = 'checking';

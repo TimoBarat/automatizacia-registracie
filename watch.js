@@ -46,6 +46,7 @@ if (DRY_RUN) watcher.log('SKÚŠOBNÁ PREVÁDZKA: nič sa neodošle.', 'warn');
 
 if (ONCE) {
   await mkdir(LOG_DIR, { recursive: true });
+  await watcher.loadBooked();
   const outcome = await watcher.tick();
   if (VERBOSE) {
     watcher.slots.forEach((s) => console.log(`  - ${s.date} ${s.from}-${s.to} (id ${s.id}, voľné: ${s.available})`));
