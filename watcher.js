@@ -497,11 +497,16 @@ export class Watcher {
       }
       this.seen[slot.id] = slot.available;
     }
-    // Prefer a slot whose availability actually changed (or is brand new).
-    let freeSlot = future.find((s) => s.available >= this.config.participants.length && changedIds.has(s.id));
-    if (!freeSlot && this.lastBookFailed) freeSlot = future.find((s) => s.available >= this.config.participants.length);
-    if (!freeSlot) freeSlot = future.find((s) => s.available >= this.config.participants.length);
-    const freeSlotChanged = !!freeSlot && changedIds.has(freeSlot.id);
+    // All slots that are eligible for booking this poll: enough free seats,
+    // not already booked by this program, and either changed or a retry after
+    // a failed booking. Every eligible slot is booked, not just the first one.
+    const eligibleSlots = future.filter(
+      (s) =>
+        s.available >= this.config.participants.length &&
+        !this.state.booked.includes(s.id) &&
+        (changedIds.has(s.id) || this.lastBookFailed),
+    );
+    const freeSlotChanged = eligibleSlots.some((s) => changedIds.has(s.id));
     this.state.seen = { ...this.seen };
     await saveBookedState(this.state);
 
@@ -514,66 +519,86 @@ export class Watcher {
       return 'full';
     }
 
-    if (freeSlotChanged && freeSlot) this.log(`Voľné miesto! ${describeSlot(freeSlot)} – voľné ${freeSlot.available}`, 'success');
-
-    if (!freeSlot) {
-      this.phase = 'waiting';
-      this.message = `Voľné ${anyFree.available} miesto(a), potrebujete ${this.config.participants.length}. Čakám.`;
-      this.#emit();
-      return 'not-enough-seats';
+    if (eligibleSlots.length) {
+      this.log(
+        `Voľné miesto! ${eligibleSlots.map((s) => `${describeSlot(s)} – voľné ${s.available}`).join(', ')}`,
+        'success',
+      );
     }
 
-    if (!this.dryRun && this.state.booked.includes(freeSlot.id)) {
-      this.log(`Termín ${describeSlot(freeSlot)} už tento program rezervoval.`, 'warn');
-      return 'booked-before';
-    }
-
-    if (!freeSlotChanged && !this.lastBookFailed) {
+    if (!eligibleSlots.length) {
+      // No changed/eligible slot, but there may be an unchanged one with seats.
+      const unchanged = future.find((s) => s.available >= this.config.participants.length);
+      if (!unchanged) {
+        this.phase = 'waiting';
+        this.message = `Voľné ${anyFree.available} miesto(a), potrebujete ${this.config.participants.length}. Čakám.`;
+        this.#emit();
+        return 'not-enough-seats';
+      }
       this.phase = 'waiting';
-      this.message = `Voľné ${freeSlot.available} miesto(a), stav sa nezmenil – čakám.`;
+      this.message = `Voľné ${unchanged.available} miesto(a), stav sa nezmenil – čakám.`;
       this.#emit();
       return 'no-change';
     }
 
+    // Skip already-booked slots (handled in filter, but keep a guard).
+    const toBook = eligibleSlots;
+
     this.phase = 'booking';
-    this.message = `Rezervujem ${describeSlot(freeSlot)}…`;
+    this.message = `Rezervujem ${toBook.map(describeSlot).join(', ')}…`;
     this.bookAttempts += 1;
-    this.log(`Našiel som voľné miesto – klikám na tlačidlo rezervácie: ${describeSlot(freeSlot)}.`, 'success');
+    this.log(`Našiel som voľné miesto – klikám na tlačidlo rezervácie: ${toBook.map(describeSlot).join(', ')}.`, 'success');
     this.#emit();
 
-    const result = await this.bookSlot(freeSlot);
-    if (result.messages?.length) this.log(`Server: ${result.messages.join(' | ')}`, result.status === 'error' ? 'error' : 'info');
-
-    this.log(`Odoslané. Výsledok: ${result.status}.`, result.status === 'error' ? 'error' : 'info');
-    if (result.status === 'ok' || result.status === 'dry-run') {
-      this.bookedSlot = freeSlot;
-      this.lastBookFailed = false;
-      this.log(
-        result.status === 'dry-run'
-          ? 'SKÚŠOBNÁ PREVÁDZKA: formulár je pripravený, rezervácia sa neodosiela.'
-          : `REZERVOVANÉ: ${describeSlot(freeSlot)}. Potvrdenie príde e-mailom.`,
-        'success',
-      );
-      if (!this.dryRun) {
-        this.state.booked.push(freeSlot.id);
-        await saveBookedState(this.state);
+    let anyBooked = false;
+    let anyFailed = false;
+    let alreadyExists = false;
+    for (const slot of toBook) {
+      if (!this.dryRun && this.state.booked.includes(slot.id)) {
+        this.log(`Termín ${describeSlot(slot)} už tento program rezervoval.`, 'warn');
+        continue;
       }
-      if (result.dump) this.log(`Odpoveď servera uložená: ${path.relative(ROOT, result.dump)}`, 'info');
+      const result = await this.bookSlot(slot);
+      if (result.messages?.length) this.log(`Server: ${result.messages.join(' | ')}`, result.status === 'error' ? 'error' : 'info');
+      this.log(`Odoslané. Výsledok: ${result.status}.`, result.status === 'error' ? 'error' : 'info');
+      if (result.status === 'ok' || result.status === 'dry-run') {
+        this.bookedSlot = slot;
+        this.lastBookFailed = false;
+        anyBooked = true;
+        this.log(
+          result.status === 'dry-run'
+            ? 'SKÚŠOBNÁ PREVÁDZKA: formulár je pripravený, rezervácia sa neodosiela.'
+            : `REZERVOVANÉ: ${describeSlot(slot)}. Potvrdenie príde e-mailom.`,
+          'success',
+        );
+        if (!this.dryRun) {
+          this.state.booked.push(slot.id);
+          await saveBookedState(this.state);
+        }
+        if (result.dump) this.log(`Odpoveď servera uložená: ${path.relative(ROOT, result.dump)}`, 'info');
+      } else if (result.status === 'already') {
+        alreadyExists = true;
+        this.log('Rovnaké údaje už majú rezerváciu na tento termín.', 'warn');
+      } else {
+        anyFailed = true;
+        this.lastBookFailed = true;
+        if (result.dump) this.log(`Odpoveď servera uložená: ${path.relative(ROOT, result.dump)}`, 'info');
+      }
+    }
+
+    if (anyBooked) {
       return 'booked';
     }
-
-    if (result.status === 'already') {
-      this.log('Rovnaké údaje už majú rezerváciu na tento termín.', 'warn');
+    if (alreadyExists && !anyFailed) {
       return 'already';
     }
-
-    this.log('Rezervácia odoslaná, ale server ju nepotvrdil – zastavujem sledovanie (skontrolujte logs/booking-*.html).', 'error');
-    this.lastBookFailed = true;
-    if (result.dump) this.log(`Odpoveď servera uložená: ${path.relative(ROOT, result.dump)}`, 'info');
-    this.phase = 'error';
-    this.message = 'Rezervácia neprešla, skúsim znova.';
-    this.#emit();
-    return 'book-failed';
+    if (anyFailed) {
+      this.phase = 'error';
+      this.message = 'Rezervácia neprešla, skúsim znova.';
+      this.#emit();
+      return 'book-failed';
+    }
+    return 'no-change';
   }
 
   async bookSlot(slot) {
